@@ -1,0 +1,333 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isValidCharacter(c) {
+      return c in ['frog_knight', 'toaster_bot', 'banana_wizard', 'blob_chef'];
+    }
+    function isValidLanguage(l) {
+      return l in ['en', 'es', 'fr', 'ja', 'hi'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'selectedCharacter', 'coins', 'gems', 'xp', 'level',
+          'language', 'loginStreak', 'lastLoginDay', 'equippedAccessory',
+          'inventory', 'unlockedAchievements', 'dailyQuests', 'analytics',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'selectedCharacter', 'coins', 'gems', 'xp', 'level',
+          'language', 'loginStreak', 'lastLoginDay', 'equippedAccessory',
+          'inventory', 'unlockedAchievements', 'dailyQuests', 'analytics',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.selectedCharacter is string && isValidCharacter(data.selectedCharacter)
+        && data.coins is int && data.coins >= 0 && data.coins <= 10000000
+        && data.gems is int && data.gems >= 0 && data.gems <= 1000000
+        && data.xp is int && data.xp >= 0 && data.xp <= 100000000
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && data.language is string && isValidLanguage(data.language)
+        && data.loginStreak is int && data.loginStreak >= 0 && data.loginStreak <= 3650
+        && data.lastLoginDay is string && data.lastLoginDay.size() <= 20
+        && data.equippedAccessory is string && data.equippedAccessory.size() <= 64
+        && data.inventory is list && data.inventory.size() <= 50
+        && (data.inventory.size() == 0 || data.inventory[0] is string)
+        && data.unlockedAchievements is list && data.unlockedAchievements.size() <= 40
+        && (data.unlockedAchievements.size() == 0 || data.unlockedAchievements[0] is string)
+        && data.dailyQuests is map
+        && data.analytics is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'selectedCharacter', 'level', 'totalWins',
+          'equippedAccessory', 'bio', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'selectedCharacter', 'level', 'totalWins',
+          'equippedAccessory', 'bio', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.selectedCharacter is string && isValidCharacter(data.selectedCharacter)
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && data.totalWins is int && data.totalWins >= 0 && data.totalWins <= 1000000
+        && data.equippedAccessory is string && data.equippedAccessory.size() <= 64
+        && data.bio is string && data.bio.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLevel(data, levelId) {
+      return data.keys().hasAll([
+          'id', 'title', 'description', 'authorId', 'authorName', 'difficulty',
+          'theme', 'comedyTag', 'objects', 'spawn', 'goal', 'isPublished',
+          'plays', 'likes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'description', 'authorId', 'authorName', 'difficulty',
+          'theme', 'comedyTag', 'objects', 'spawn', 'goal', 'isPublished',
+          'plays', 'likes', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == levelId && isValidId(data.id)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 60
+        && data.description is string && data.description.size() <= 240
+        && data.authorId is string && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40
+        && data.difficulty is string && data.difficulty in ['Casual', 'Chaotic', 'Unhinged']
+        && data.theme is string && data.theme in ['workshop', 'kitchen', 'disco', 'space']
+        && data.comedyTag is string && data.comedyTag.size() >= 1 && data.comedyTag.size() <= 40
+        && data.objects is list && data.objects.size() >= 1 && data.objects.size() <= 80
+        && data.objects[0] is map
+        && data.spawn is map
+        && data.goal is map
+        && data.isPublished is bool
+        && data.plays is int && data.plays >= 0 && data.plays <= 100000000
+        && data.likes is int && data.likes >= 0 && data.likes <= 100000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMarketListing(data, listingId) {
+      return data.keys().hasAll([
+          'id', 'sellerId', 'sellerName', 'itemId', 'itemName', 'itemRarity',
+          'priceCoins', 'status', 'buyerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'sellerId', 'sellerName', 'itemId', 'itemName', 'itemRarity',
+          'priceCoins', 'status', 'buyerId', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == listingId && isValidId(data.id)
+        && data.sellerId is string && isValidId(data.sellerId)
+        && data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 40
+        && data.itemId is string && data.itemId.size() >= 1 && data.itemId.size() <= 64
+        && data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 60
+        && data.itemRarity is string && data.itemRarity in ['Goofy', 'Chaotic', 'Legendary']
+        && data.priceCoins is int && data.priceCoins >= 10 && data.priceCoins <= 500000
+        && data.status is string && data.status in ['active', 'sold', 'cancelled']
+        && data.buyerId is string && data.buyerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTournamentEntry(data, entryId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'displayName', 'selectedCharacter', 'weekId',
+          'bestScore', 'bestTimeMs', 'runsCompleted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'displayName', 'selectedCharacter', 'weekId',
+          'bestScore', 'bestTimeMs', 'runsCompleted', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == entryId && isValidId(data.id)
+        && data.userId is string && isValidId(data.userId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.selectedCharacter is string && isValidCharacter(data.selectedCharacter)
+        && data.weekId is string && data.weekId.size() >= 4 && data.weekId.size() <= 24
+        && data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 10000000
+        && data.bestTimeMs is int && data.bestTimeMs >= 1000 && data.bestTimeMs <= 3600000
+        && data.runsCompleted is int && data.runsCompleted >= 1 && data.runsCompleted <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportTicket(data, ticketId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'displayName', 'category', 'subject', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'displayName', 'category', 'subject', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == ticketId && isValidId(data.id)
+        && data.userId is string && isValidId(data.userId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.category is string && data.category in ['Bug', 'Physics Glitch', 'Account', 'Marketplace', 'Suggestion']
+        && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 100
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 800
+        && data.status is string && data.status in ['open', 'resolved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Private Cloud Saves (/users/{userId})
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isSignedIn() && existing().uid == request.auth.uid;
+      allow create: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'selectedCharacter', 'coins', 'gems', 'xp', 'level',
+          'language', 'loginStreak', 'lastLoginDay', 'equippedAccessory',
+          'inventory', 'unlockedAchievements', 'dailyQuests', 'analytics', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 2. Public Profiles (/publicProfiles/{userId})
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && existing().level >= 1;
+      allow create: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'selectedCharacter', 'level', 'totalWins',
+          'equippedAccessory', 'bio', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 3. Community Hub Custom Levels (/levels/{levelId})
+    match /levels/{levelId} {
+      allow get: if isValidId(levelId) && isSignedIn()
+        && (existing().isPublished == true || existing().authorId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (existing().isPublished == true || existing().authorId == request.auth.uid);
+      allow create: if isVerified() && isValidId(levelId)
+        && isValidLevel(incoming(), levelId)
+        && incoming().authorId == request.auth.uid
+        && incoming().plays == 0
+        && incoming().likes == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(levelId)
+        && isValidLevel(incoming(), levelId)
+        && incoming().id == existing().id
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().authorId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'difficulty', 'theme', 'comedyTag',
+              'objects', 'spawn', 'goal', 'isPublished', 'updatedAt'
+            ])
+          )
+          ||
+          (
+            existing().isPublished == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['plays', 'likes', 'updatedAt'])
+            && incoming().plays >= existing().plays && incoming().plays <= existing().plays + 1
+            && incoming().likes >= existing().likes && incoming().likes <= existing().likes + 1
+          )
+        );
+      allow delete: if isVerified() && isValidId(levelId) && existing().authorId == request.auth.uid;
+    }
+
+    // 4. Community Marketplace (/marketListings/{listingId})
+    match /marketListings/{listingId} {
+      allow get: if isValidId(listingId) && isSignedIn()
+        && (existing().status == 'active' || existing().sellerId == request.auth.uid || existing().buyerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (existing().status == 'active' || existing().sellerId == request.auth.uid || existing().buyerId == request.auth.uid);
+      allow create: if isVerified() && isValidId(listingId)
+        && isValidMarketListing(incoming(), listingId)
+        && incoming().sellerId == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().buyerId == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(listingId)
+        && isValidMarketListing(incoming(), listingId)
+        && existing().status == 'active'
+        && incoming().id == existing().id
+        && incoming().sellerId == existing().sellerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            existing().sellerId == request.auth.uid
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          ||
+          (
+            existing().sellerId != request.auth.uid
+            && incoming().status == 'sold'
+            && incoming().buyerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'buyerId', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // 5. Weekly Tournament Entries (/tournamentEntries/{entryId})
+    match /tournamentEntries/{entryId} {
+      allow get: if isValidId(entryId) && isSignedIn();
+      allow list: if isSignedIn() && existing().weekId is string;
+      allow create: if isVerified() && isValidId(entryId)
+        && isValidTournamentEntry(incoming(), entryId)
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(entryId)
+        && isValidTournamentEntry(incoming(), entryId)
+        && existing().userId == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().weekId == existing().weekId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().runsCompleted >= existing().runsCompleted
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'selectedCharacter', 'bestScore', 'bestTimeMs', 'runsCompleted', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 6. Customer Support Tickets (/supportTickets/{ticketId})
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isVerified() && isValidId(ticketId)
+        && isValidSupportTicket(incoming(), ticketId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

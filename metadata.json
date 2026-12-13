@@ -1,0 +1,6 @@
+{
+  "name": "WobbleSquad: Chaos Co-op",
+  "description": "A vibrant cartoon co-op comedy physics adventure with unpredictable contraptions, voice chat, custom level editor, community hub, and marketplace.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

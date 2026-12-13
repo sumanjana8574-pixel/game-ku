@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player cloud save, currency, progression, inventory, achievements, and daily quests.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "selectedCharacter": { "type": "string", "enum": ["frog_knight", "toaster_bot", "banana_wizard", "blob_chef"] },
+        "coins": { "type": "integer" },
+        "gems": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "language": { "type": "string", "enum": ["en", "es", "fr", "ja", "hi"] },
+        "loginStreak": { "type": "integer" },
+        "lastLoginDay": { "type": "string", "minLength": 0, "maxLength": 20 },
+        "equippedAccessory": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "inventory": { "type": "array", "description": "Owned cosmetic/tradeable item IDs (max 50)." },
+        "unlockedAchievements": { "type": "array", "description": "Unlocked achievement IDs (max 40)." },
+        "dailyQuests": { "type": "object", "description": "Daily quest counters and claim flags." },
+        "analytics": { "type": "object", "description": "Player lifetime stats: runs, wins, bounces, pieHits, coOpAssists, bestTimeMs." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "selectedCharacter", "coins", "gems", "xp", "level", "language", "loginStreak", "lastLoginDay", "equippedAccessory", "inventory", "unlockedAchievements", "dailyQuests", "analytics", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly visible player showcase card without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "selectedCharacter": { "type": "string", "enum": ["frog_knight", "toaster_bot", "banana_wizard", "blob_chef"] },
+        "level": { "type": "integer" },
+        "totalWins": { "type": "integer" },
+        "equippedAccessory": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "bio": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "selectedCharacter", "level", "totalWins", "equippedAccessory", "bio", "updatedAt"]
+    },
+    "CustomLevel": {
+      "title": "CustomLevel",
+      "description": "Player-created physics comedy level shared in the Community Hub.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "difficulty": { "type": "string", "enum": ["Casual", "Chaotic", "Unhinged"] },
+        "theme": { "type": "string", "enum": ["workshop", "kitchen", "disco", "space"] },
+        "comedyTag": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "objects": { "type": "array", "description": "Level obstacles, trampolines, hazards, triggers (max 80)." },
+        "spawn": { "type": "object" },
+        "goal": { "type": "object" },
+        "isPublished": { "type": "boolean" },
+        "plays": { "type": "integer" },
+        "likes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "authorId", "authorName", "difficulty", "theme", "comedyTag", "objects", "spawn", "goal", "isPublished", "plays", "likes", "createdAt", "updatedAt"]
+    },
+    "MarketListing": {
+      "title": "MarketListing",
+      "description": "Community marketplace item listing for trading in-game comedy accessories.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "itemName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "itemRarity": { "type": "string", "enum": ["Goofy", "Chaotic", "Legendary"] },
+        "priceCoins": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "sold", "cancelled"] },
+        "buyerId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sellerId", "sellerName", "itemId", "itemName", "itemRarity", "priceCoins", "status", "buyerId", "createdAt", "updatedAt"]
+    },
+    "TournamentEntry": {
+      "title": "TournamentEntry",
+      "description": "Weekly tournament score submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "selectedCharacter": { "type": "string", "enum": ["frog_knight", "toaster_bot", "banana_wizard", "blob_chef"] },
+        "weekId": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "bestScore": { "type": "integer" },
+        "bestTimeMs": { "type": "integer" },
+        "runsCompleted": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "displayName", "selectedCharacter", "weekId", "bestScore", "bestTimeMs", "runsCompleted", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Private player customer support and bug report ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "category": { "type": "string", "enum": ["Bug", "Physics Glitch", "Account", "Marketplace", "Suggestion"] },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "displayName", "category", "subject", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player cloud save document keyed by Firebase Auth UID."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public player profile card without PII."
+    },
+    "/levels/{levelId}": {
+      "schema": { "$ref": "#/entities/CustomLevel" },
+      "description": "Community Hub custom physics levels."
+    },
+    "/marketListings/{listingId}": {
+      "schema": { "$ref": "#/entities/MarketListing" },
+      "description": "Community Marketplace item listings."
+    },
+    "/tournamentEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/TournamentEntry" },
+      "description": "Weekly tournament leaderboard scores."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Private customer support tickets."
+    }
+  }
+}
